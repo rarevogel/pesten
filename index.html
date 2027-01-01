@@ -1,0 +1,3732 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d3b26">
+<title>Pesten</title>
+<style>
+:root {
+  --felt: #5a1622; --felt2: #3a0c14; --ink: #f2efe4; --dim: #d9b1b6; --gold: #e8c15a;
+  --red: #c8283a; --blk: #1b1b22; --card: #fbfaf4; --sel: #ffd24d; --must: #ff8a3d;
+  --cw: 56px; --ch: 80px; --tw: 46px; --th: 66px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--felt2); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overscroll-behavior: none; }
+body { background: radial-gradient(ellipse at 50% 35%, #7c2232 0%, var(--felt) 45%, var(--felt2) 100%); }
+#app { height: 100%; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; }
+button { font: inherit; border: 0; border-radius: 12px; padding: 12px 16px; background: #8a2a3a; color: var(--ink); box-shadow: 0 2px 0 #44101a; cursor: pointer; }
+button:active { transform: translateY(1px); box-shadow: none; }
+button.gold { background: var(--gold); color: #2b2108; box-shadow: 0 2px 0 #8d6f1d; font-weight: 600; }
+button.ghost { background: transparent; box-shadow: none; border: 1px solid #a8505e; }
+button.small { padding: 7px 11px; font-size: 14px; border-radius: 9px; }
+button:disabled { opacity: .4; }
+input, select { font: inherit; padding: 11px 12px; border-radius: 10px; border: 1px solid #a8505e; background: #3a0c14; color: var(--ink); width: 100%; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; letter-spacing: 2px; margin: 0; }
+.screen { flex: 1; overflow-y: auto; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.center { align-items: stretch; justify-content: center; }
+.title { text-align: center; padding: 10px 0 4px; }
+.title h1 { font-size: 46px; color: var(--gold); text-shadow: 0 2px 0 #000a; }
+.title .suits { font-size: 26px; letter-spacing: 8px; }
+.title .suits .r { color: #ff6b78; }
+.menu { display: flex; flex-direction: column; gap: 11px; }
+.menu button { padding: 15px; font-size: 18px; }
+.field label { display: block; font-size: 13px; color: var(--dim); margin-bottom: 4px; }
+.row { display: flex; gap: 10px; align-items: center; }
+.row > * { flex: 1; }
+.box { background: #0009; border: 1px solid #93404e; border-radius: 14px; padding: 12px 14px; }
+.hint { color: var(--dim); font-size: 14px; line-height: 1.4; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 40px; letter-spacing: 6px; text-align: center; color: var(--gold); }
+.qr { background: #fff; padding: 8px; border-radius: 10px; width: 180px; height: 180px; margin: 6px auto; display: block; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.plist { display: flex; flex-direction: column; gap: 6px; }
+.plist .p { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #0006; border-radius: 10px; }
+.plist .p .n { flex: 1; }
+.tag { font-size: 12px; padding: 2px 7px; border-radius: 8px; background: #ffffff1c; color: var(--dim); }
+.tag.on { background: #2e9b63; color: #fff; }
+.tag.off { background: #7a2d2d; color: #fff; }
+.seg { display: flex; gap: 6px; }
+.seg button { flex: 1; padding: 9px 4px; font-size: 15px; background: #3a0c14; border: 1px solid #93404e; box-shadow: none; }
+.seg button.on { background: var(--gold); color: #2b2108; border-color: var(--gold); }
+.rules { font-size: 15px; line-height: 1.5; }
+.rules h3 { color: var(--gold); margin: 14px 0 4px; font-size: 16px; }
+.rules p { margin: 4px 0; }
+
+/* ---------- speelscherm ---------- */
+.game { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: env(safe-area-inset-bottom); }
+.top { display: flex; align-items: center; gap: 8px; padding: calc(6px + env(safe-area-inset-top)) 10px 4px; }
+.top .log { flex: 1; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top button { padding: 6px 11px; font-size: 18px; border-radius: 9px; }
+.opps { display: flex; gap: 6px; padding: 2px 8px 6px; overflow-x: auto; }
+.opp { flex: 1; min-width: 74px; background: #0007; border: 1px solid #ffffff14; border-radius: 10px; padding: 5px 7px; font-size: 12px; position: relative; }
+.opp.turn { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+.opp .nm { font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.opp .st { color: var(--dim); display: flex; gap: 6px; }
+.opp .badge { position: absolute; top: -6px; right: 4px; font-size: 10px; background: #2e9b63; padding: 1px 5px; border-radius: 6px; color: #fff; }
+.opp .badge.off { background: #7a2d2d; }
+.table { flex: 1; overflow-y: auto; padding: 4px 8px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px 10px; min-height: 60px; }
+.table .empty { color: #ffffff40; margin: auto; font-size: 14px; }
+.meld { display: flex; padding: 4px 6px 4px 4px; border-radius: 8px; background: #00000030; border: 1px solid transparent; }
+.meld.target { border-color: var(--sel); background: #ffd24d22; }
+.meld .card { width: var(--tw); height: var(--th); margin-right: -17px; font-size: 12px; border-radius: 5px; }
+.meld .card:last-child { margin-right: 0; }
+.meld .card .big { display: none; }
+.meld .card .rk { font-size: 18px; left: 3px; }
+.meld .card .st { font-size: 17px; top: 21px; left: 3px; }
+.meld .card.joker .jk { font-size: 8px; }
+.mid { display: flex; align-items: center; gap: 12px; padding: 4px 10px 18px; }
+.pile { position: relative; width: var(--cw); height: var(--ch); border-radius: 7px; }
+.pile .cnt { position: absolute; bottom: -15px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--dim); }
+.pile.can { box-shadow: 0 0 0 3px var(--sel), 0 0 14px #ffd24d88; }
+.back { width: 100%; height: 100%; border-radius: 7px; background: repeating-linear-gradient(45deg, #7d1f2c 0 4px, #9b2a39 4px 8px); border: 3px solid #f4ecd8; }
+.empty-pile { width: 100%; height: 100%; border-radius: 7px; border: 2px dashed #ffffff33; }
+.stage { flex: 1; display: flex; gap: 6px; overflow-x: auto; align-items: center; min-height: var(--th); }
+.stage .meld { background: #ffffff14; }
+.stage .meld.bad { border-color: #ff6b6b; }
+.stage .pts { font-size: 11px; color: var(--dim); align-self: flex-end; padding-left: 14px; }
+.turnmsg { text-align: center; font-size: 14px; padding: 4px 8px 2px; min-height: 22px; color: var(--gold); }
+.turnmsg.wait { color: var(--dim); }
+.actions { display: flex; gap: 6px; padding: 4px 8px; flex-wrap: wrap; justify-content: center; min-height: 44px; }
+.actions button { padding: 9px 12px; font-size: 15px; }
+.handbar { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; font-size: 12px; color: var(--dim); }
+.hand { display: flex; justify-content: center; padding: 16px 6px 12px; min-height: calc(var(--ch) + 30px); overflow: hidden; }
+.hand .card { margin-left: var(--ov, -18px); transition: transform .12s; }
+.hand .card:first-child { margin-left: 0; }
+.hand .card.sel { transform: translateY(-14px); box-shadow: 0 0 0 2px var(--sel), 0 6px 10px #0008; }
+.hand .card.must { outline: 3px solid var(--must); }
+.hand .card.new { background: #d6c79a; box-shadow: 0 0 0 2px #2e9b63, 0 4px 8px #0008; }
+.hand .card.new::after { content: 'nieuw'; position: absolute; top: -13px; left: 0; z-index: 3; font: 700 9px system-ui, sans-serif; color: #fff; background: #2e9b63; padding: 1px 4px; border-radius: 4px; letter-spacing: .5px; }
+.hand .card.sel.new::after { display: none; }
+.hand .card.twin::before { content: '='; position: absolute; bottom: 3px; left: 4px; font: 700 13px system-ui, sans-serif; color: #b07a00; }
+.jrows { display: flex; flex-direction: column; gap: 4px; padding: 2px 8px; }
+.jrow { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; font-size: 13px; color: var(--dim); }
+.jrow button { min-width: 44px; font-family: Georgia, serif; font-size: 15px; padding: 5px 8px; }
+.jrow .rd { color: #e0605a; }
+.jrow button.gold .rd { color: #a3161c; }
+.reqbar { text-align: center; font-size: 13px; color: var(--dim); padding: 0 8px 4px; }
+.reqbar b { color: var(--gold); }
+
+.card { flex: none; width: var(--cw); height: var(--ch); background: var(--card); border-radius: 7px; color: var(--blk); position: relative; box-shadow: 0 2px 5px #0007; user-select: none; font-family: Georgia, "Times New Roman", serif; }
+.card.red { color: var(--red); }
+.card .rk { position: absolute; top: 2px; left: 4px; font-size: 16px; font-weight: bold; line-height: 1; }
+.card .st { position: absolute; top: 18px; left: 4px; font-size: 14px; line-height: 1; }
+.card .big { position: absolute; right: 5px; bottom: 4px; font-size: 26px; line-height: 1; }
+.card.joker { background: linear-gradient(160deg, #fffdf2, #f3e6bf); color: #6b2ea8; }
+.card.joker .jk { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 10px; font-family: system-ui, sans-serif; font-weight: 700; letter-spacing: 1px; }
+.card.joker .star { position: absolute; top: 3px; left: 4px; font-size: 14px; }
+.card.joker .as { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font-size: 10px; color: #555; font-family: system-ui, sans-serif; font-weight: 700; }
+.card.joker.jred, .card.joker.jred .as { color: var(--red); }
+.card.joker.asg .jstar { position: absolute; left: 3px; top: 40px; font-size: 13px; color: #6b2ea8; }
+.card.joker.asg .jk { top: auto; bottom: 3px; transform: none; font-size: 7px; color: #6b2ea8; letter-spacing: 0; }
+.hand .card.joker.asg .jstar { top: 38px; }
+.card.joker.jblk, .card.joker.jblk .as { color: var(--blk); }
+
+.overlay { position: fixed; inset: 0; background: #000b; display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+.dialog { background: #4c1420; border: 1px solid #a8505e; border-radius: 16px; padding: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.dialog h2 { margin: 0; font-family: Georgia, serif; font-weight: normal; color: var(--gold); }
+table.score { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.score th, table.score td { padding: 6px 4px; border-bottom: 1px solid #ffffff1a; text-align: right; }
+table.score th:first-child, table.score td:first-child { text-align: left; }
+table.score tr.win td { color: var(--gold); font-weight: 600; }
+.toast { position: fixed; left: 50%; bottom: 24%; transform: translateX(-50%); background: #1b1b22ee; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 14px; max-width: 86%; text-align: center; z-index: 20; box-shadow: 0 4px 16px #0009; }
+.status { position: fixed; top: 0; left: 0; right: 0; background: #7a2d2d; color: #fff; font-size: 13px; text-align: center; padding: 4px; z-index: 15; }
+.loglist { font-size: 14px; line-height: 1.5; color: var(--ink); overflow-y: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; }
+.logdlg { height: 85vh; }
+.loglist .lr { color: var(--gold); font-weight: 600; margin-top: 8px; }
+.loglist div { border-bottom: 1px solid #ffffff12; padding: 3px 0; }
+
+/* ---- Pesten ---- */
+.opp .badge.last { background: #d9822b; }
+.felt { flex: 1; display: flex; align-items: center; justify-content: center; gap: 28px; padding: 8px 12px; min-height: 0; position: relative; }
+.felt .pile { width: 76px; height: 108px; }
+.felt .pile .card, .felt .pile .back, .felt .pile .empty-pile { width: 76px; height: 108px; }
+.felt .pile .card .rk { font-size: 22px; } .felt .pile .card .st { font-size: 20px; top: 26px; } .felt .pile .card .big { font-size: 40px; }
+.felt .pile .cnt { bottom: -18px; font-size: 12px; white-space: nowrap; }
+.felt .dir { position: absolute; left: 14px; top: 10px; font-size: 26px; color: var(--dim); }
+.askSuit { position: absolute; right: -14px; top: -12px; background: #f4ecd8; color: #1b1b22; border-radius: 50%; width: 34px; height: 34px; line-height: 34px; text-align: center; font-size: 22px; box-shadow: 0 2px 6px #0008; font-family: system-ui; }
+.askSuit.red { color: var(--red); }
+.pendbar { text-align: center; font-weight: 700; color: #fff; background: #b8323f; margin: 0 auto; padding: 3px 12px; border-radius: 10px; font-size: 14px; }
+.game .hand .card { width: 64px; height: 92px; }
+.game .hand .card .rk { font-size: 19px; } .game .hand .card .st { font-size: 17px; top: 23px; } .game .hand .card .big { font-size: 32px; }
+.hand .card.can { box-shadow: 0 0 0 3px var(--sel), 0 4px 10px #0009; transform: translateY(-8px); }
+.hand .card.dim { filter: brightness(.6); }
+.card.pest::before { content: ''; position: absolute; inset: 3px; border: 2px solid #c9962b88; border-radius: 5px; pointer-events: none; }
+.suitpick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.suitpick button { font-size: 40px; background: #f4ecd8; color: #1b1b22; display: flex; flex-direction: column; align-items: center; padding: 10px; }
+.suitpick button.red { color: var(--red); }
+.suitpick button span { font-size: 13px; color: #555; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+// =====================================================================
+//  Pesten - spelregels (draait bij de host, of lokaal tegen de computer)
+//  52 kaarten + 2 jokers. Kaart 0..51: kleur = id/13, waarde = id%13+1
+//  (1 = aas, 11 = boer, 12 = vrouw, 13 = heer). 52 en 53 zijn jokers.
+// =====================================================================
+(function (root) {
+'use strict';
+
+const NCARDS = 54;
+const SUIT_SYM = ['♠', '♥', '♦', '♣'];
+const SUIT_NAME = ['schoppen', 'harten', 'ruiten', 'klaveren'];
+const RANK_NAME = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'B', 'V', 'H'];
+const isJoker = id => id >= 52;
+const card = id => isJoker(id) ? { s: -1, r: 0 } : { s: Math.floor(id / 13), r: id % 13 + 1 };
+const cardName = id => isJoker(id) ? 'joker' : SUIT_SYM[card(id).s] + RANK_NAME[card(id).r];
+
+const DEFAULTS = {
+  handSize: 7,
+  stack: true,            // 2 en joker mogen op elkaar gestapeld worden
+  finishOnPest: false,    // uitgaan op een pestkaart mag niet
+  targetWins: 5,          // gewonnen rondes om het spel te winnen
+  penaltyLast: 2,         // strafkaarten als je "laatste kaart" vergeet
+};
+
+// pestkaarten en wat ze doen
+function effect(id) {
+  if (isJoker(id)) return 'joker';
+  switch (card(id).r) {
+    case 2: return 'two';
+    case 7: return 'again';
+    case 8: return 'skip';
+    case 11: return 'wild';
+    case 1: return 'reverse';
+  }
+  return null;
+}
+const isPest = id => effect(id) !== null;
+const EFFECT_TEXT = { joker: 'volgende pakt 5', two: 'volgende pakt 2', again: 'nog een keer', skip: 'volgende slaat over', wild: 'kleur kiezen', reverse: 'andere kant op' };
+
+function shuffle(a, rnd) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+class Game {
+  constructor(players, settings, rnd) {
+    this.rnd = rnd || Math.random;
+    this.settings = Object.assign({}, DEFAULTS, settings || {});
+    this.players = players.map(p => ({ name: p.name, type: p.type || 'human', pid: p.pid, level: p.level || 'normaal', hand: [], wins: 0, total: 0, scores: [] }));
+    this.round = 0;
+    this.dealer = Math.floor(this.rnd() * Math.max(1, this.players.length));
+    this.log = [];
+    this.gameOver = false;
+    this.seq = 0;
+  }
+  say(m) { this.log.push(m); if (this.log.length > 3000) this.log.shift(); }
+  get n() { return this.players.length; }
+  step(i, k) { return ((i + this.dir * (k || 1)) % this.n + this.n) % this.n; }
+
+  newRound() {
+    this.round++;
+    this.dealNo = (this.dealNo || 0) + 1;
+    this.dealer = (this.dealer + 1) % this.n;
+    const ids = []; for (let i = 0; i < NCARDS; i++) ids.push(i);
+    this.deck = shuffle(ids, this.rnd);
+    for (const p of this.players) { p.hand = []; p.called = false; }
+    for (let k = 0; k < this.settings.handSize; k++) for (let i = 1; i <= this.n; i++) this.players[(this.dealer + i) % this.n].hand.push(this.deck.pop());
+    // begin met een gewone kaart (geen pestkaart)
+    let first = this.deck.findIndex(id => !isPest(id));
+    const top = this.deck.splice(first, 1)[0];
+    this.discard = [top];
+    this.suit = card(top).s;
+    this.wild = false;
+    this.pending = 0;
+    this.dir = 1;
+    this.turn = (this.dealer + 1) % this.n;
+    this.phase = 'play';
+    this.drawn = null;
+    this.roundResult = null;
+    this.say('Ronde ' + this.round + ': ' + this.players[this.dealer].name + ' deelt. Open kaart: ' + cardName(top) + '.');
+    this.seq++;
+  }
+  top() { return this.discard[this.discard.length - 1]; }
+
+  // mag deze kaart nu gespeeld worden?
+  canPlay(seat, id) {
+    const p = this.players[seat];
+    if (!p.hand.includes(id)) return false;
+    if (this.phase === 'drawn' && id !== this.drawn) return false;
+    if (!this.settings.finishOnPest && p.hand.length === 1 && isPest(id)) return false;
+    if (this.pending > 0) {
+      if (!this.settings.stack) return false;
+      return isJoker(id) || card(id).r === 2;
+    }
+    if (isJoker(id) || card(id).r === 11) return true;
+    if (this.wild) return true;
+    const t = card(this.top());
+    const k = card(id);
+    return k.s === this.suit || (!isJoker(this.top()) && k.r === t.r);
+  }
+  legalCards(seat) { return this.players[seat].hand.filter(id => this.canPlay(seat, id)); }
+
+  act(seat, a) {
+    if (this.gameOver) return 'Het spel is afgelopen.';
+    if (this.roundResult) return 'De ronde is afgelopen.';
+    if (seat !== this.turn) return 'Je bent niet aan de beurt.';
+    let err;
+    switch (a && a.type) {
+      case 'play': err = this.doPlay(seat, a); break;
+      case 'draw': err = this.doDraw(seat); break;
+      case 'pass': err = this.doPass(seat); break;
+      default: err = 'Onbekende actie.';
+    }
+    if (!err) this.seq++;
+    return err;
+  }
+  take(p, k) {
+    let got = 0;
+    for (let i = 0; i < k; i++) {
+      if (!this.deck.length) this.reshuffle();
+      if (!this.deck.length) break;
+      p.hand.push(this.deck.pop()); got++;
+    }
+    return got;
+  }
+  reshuffle() {
+    if (this.discard.length <= 1) return;
+    const top = this.discard.pop();
+    this.deck = shuffle(this.discard, this.rnd);
+    this.discard = [top];
+    this.say('De aflegstapel wordt geschud en is de nieuwe stapel.');
+  }
+  doPlay(seat, a) {
+    const p = this.players[seat], id = a.card;
+    if (!p.hand.includes(id)) return 'Die kaart heb je niet.';
+    if (!this.canPlay(seat, id)) {
+      if (!this.settings.finishOnPest && p.hand.length === 1 && isPest(id)) return 'Met een pestkaart mag je niet uitgaan. Pak een kaart.';
+      if (this.pending > 0) return this.settings.stack ? 'Je moet ' + this.pending + ' kaarten pakken, of er een 2 of joker op leggen.' : 'Je moet ' + this.pending + ' kaarten pakken.';
+      if (this.phase === 'drawn') return 'Je mag alleen de kaart spelen die je net gepakt hebt.';
+      return 'Die kaart past niet: speel ' + SUIT_NAME[this.suit] + ' of een ' + RANK_NAME[card(this.top()).r] + '.';
+    }
+    const eff = effect(id);
+    if (eff === 'wild' && !(a.suit >= 0 && a.suit <= 3)) return 'Kies een kleur.';
+    p.hand.splice(p.hand.indexOf(id), 1);
+    this.discard.push(id);
+    this.drawn = null;
+    this.wild = false;
+    if (!isJoker(id)) this.suit = card(id).s;
+    let txt = p.name + ' speelt ' + cardName(id);
+    // laatste kaart melden
+    if (p.hand.length === 1) {
+      if (a.last) { p.called = true; txt += ' en roept "laatste kaart!"'; }
+      else {
+        const got = this.take(p, this.settings.penaltyLast);
+        txt += ', vergeet "laatste kaart" te roepen en pakt ' + got + ' strafkaarten';
+      }
+    }
+    if (p.hand.length !== 1) p.called = false;
+    if (p.hand.length === 0) {
+      this.say(txt + '.');
+      this.endRound(seat);
+      return null;
+    }
+    let next = this.step(seat);
+    switch (eff) {
+      case 'joker': this.pending += 5; this.wild = true; txt += ': ' + this.pendingText(); break;
+      case 'two': this.pending += 2; txt += ': ' + this.pendingText(); break;
+      case 'again': txt += ': nog een keer'; this.phase = 'again'; this.say(txt + '.'); return null;
+      case 'skip': txt += ': ' + this.players[next].name + ' slaat een beurt over'; next = this.step(seat, 2); break;
+      case 'wild': this.suit = a.suit; txt += ' en vraagt ' + SUIT_NAME[a.suit]; break;
+      case 'reverse':
+        this.dir = -this.dir; txt += ': andere kant op';
+        next = this.n === 2 ? seat : this.step(seat); break;
+    }
+    this.say(txt + '.');
+    this.turn = next; this.phase = 'play';
+    return null;
+  }
+  pendingText() { return 'de volgende moet ' + this.pending + ' kaarten pakken'; }
+  doDraw(seat) {
+    const p = this.players[seat];
+    if (this.phase === 'drawn') return 'Je hebt al een kaart gepakt.';
+    if (this.pending > 0) {
+      const k = this.pending, got = this.take(p, k);
+      this.pending = 0;
+      this.say(p.name + ' pakt ' + got + ' kaarten.');
+      p.called = false;
+      this.turn = this.step(seat); this.phase = 'play';
+      return null;
+    }
+    const got = this.take(p, 1);
+    p.called = false;
+    if (!got) { this.say(p.name + ' kan niet pakken en past.'); this.turn = this.step(seat); this.phase = 'play'; return null; }
+    const id = p.hand[p.hand.length - 1];
+    this.say(p.name + ' pakt een kaart.');
+    this.drawn = id;
+    if (this.canPlay(seat, id)) { this.phase = 'drawn'; return null; }
+    // gepakte kaart past niet: beurt voorbij
+    this.drawn = null;
+    this.turn = this.step(seat); this.phase = 'play';
+    return null;
+  }
+  doPass(seat) {
+    if (this.phase !== 'drawn') return 'Passen kan alleen nadat je een kaart gepakt hebt.';
+    this.say(this.players[seat].name + ' past.');
+    this.drawn = null;
+    this.turn = this.step(seat); this.phase = 'play';
+    return null;
+  }
+  endRound(seat) {
+    const p = this.players[seat];
+    p.wins++;
+    const res = this.players.map(q => q.hand.length);
+    this.players.forEach((q, i) => { q.total += res[i]; q.scores.push(res[i]); });
+    this.phase = 'done';
+    this.roundResult = { winner: seat, left: res, hands: this.players.map(q => q.hand.slice()) };
+    this.say(p.name + ' is als eerste alle kaarten kwijt!');
+    if (p.wins >= this.settings.targetWins) {
+      this.gameOver = true;
+      this.winners = [seat];
+      this.say('Het spel is afgelopen. Winnaar: ' + p.name + '.');
+    }
+  }
+  viewFor(seat) {
+    return {
+      seq: this.seq, you: seat, round: this.round, dealNo: this.dealNo, dealer: this.dealer, turn: this.turn, phase: this.phase,
+      players: this.players.map(p => ({ name: p.name, type: p.type, count: p.hand.length, wins: p.wins, total: p.total, scores: p.scores, called: !!p.called, connected: p.connected !== false })),
+      hand: seat >= 0 ? this.players[seat].hand.slice() : [],
+      top: this.top(), suit: this.suit, wild: this.wild, pending: this.pending, dir: this.dir, deckCount: this.deck.length, discardCount: this.discard.length,
+      drawn: seat === this.turn ? this.drawn : null,
+      legal: seat === this.turn && !this.roundResult ? this.legalCards(seat) : [],
+      log: this.log.slice(-6), logCount: this.log.length,
+      settings: this.settings, roundResult: this.roundResult, gameOver: this.gameOver, winners: this.winners || null,
+    };
+  }
+}
+
+const Engine = { NCARDS, SUIT_SYM, SUIT_NAME, RANK_NAME, isJoker, card, cardName, effect, isPest, EFFECT_TEXT, shuffle, DEFAULTS, Game };
+if (typeof module !== 'undefined') module.exports = Engine; else root.Engine = Engine;
+})(this);
+
+// =====================================================================
+//  Pesten - computerspeler. AI.next(game, seat) geeft één actie terug.
+// =====================================================================
+(function (root) {
+'use strict';
+const E = (typeof module !== 'undefined') ? require('./engine.js') : root.Engine;
+const { card, isJoker, effect } = E;
+
+function bestSuit(hand, exclude) {
+  const cnt = [0, 0, 0, 0];
+  for (const id of hand) if (id !== exclude && !isJoker(id) && card(id).r !== 11) cnt[card(id).s]++;
+  let b = 0; for (let s = 1; s < 4; s++) if (cnt[s] > cnt[b]) b = s;
+  return b;
+}
+function next(g, seat) {
+  const p = g.players[seat];
+  const easy = p.level === 'makkelijk';
+  const legal = g.legalCards(seat);
+  if (!legal.length) return g.phase === 'drawn' ? { type: 'pass' } : { type: 'draw' };
+  const nxt = g.players[g.step(seat)];
+  const danger = nxt.hand.length <= 2;          // volgende speler is bijna uit: pesten!
+  const score = id => {
+    const e = effect(id);
+    let v = 0;
+    if (g.pending > 0) return e === 'two' ? 10 : 5;           // stapelen: liever een 2 dan een joker
+    if (e === 'joker') v = danger ? 30 : -20;
+    else if (e === 'wild') v = p.hand.length <= 2 ? 15 : -12;  // boer bewaren
+    else if (e === 'two' || e === 'skip') v = danger ? 25 : 4;
+    else if (e === 'again') v = p.hand.length > 2 ? 8 : 2;
+    else if (e === 'reverse') v = 3;
+    else v = 5;
+    // kleur waar ik veel van heb: meer kans daarna nog iets te kunnen
+    if (!isJoker(id)) v += p.hand.filter(o => !isJoker(o) && card(o).s === card(id).s).length;
+    if (easy) v += g.rnd() * 20;
+    return v;
+  };
+  let best = legal[0], bv = -1e9;
+  for (const id of legal) { const v = score(id); if (v > bv) { bv = v; best = id; } }
+  const a = { type: 'play', card: best };
+  if (effect(best) === 'wild') a.suit = bestSuit(p.hand, best);
+  if (p.hand.length === 2) a.last = !(easy && g.rnd() < 0.25);
+  return a;
+}
+const AI = { next };
+if (typeof module !== 'undefined') module.exports = AI; else root.AI = AI;
+})(this);
+
+// =====================================================================
+//  Pesten - verbindingen
+//  * MQTT over WebSocket (internet): via een gratis openbare broker
+//  * WebSocket naar de telefoon die host is (thuisnetwerk)
+//  Alle berichten zijn JSON-objecten.
+// =====================================================================
+(function (root) {
+'use strict';
+
+const BROKERS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt',
+];
+const TOPIC = 'rarevogel/pesten/v1/';
+
+// ---------------- minimale MQTT 3.1.1-client (QoS 0) ----------------
+const enc = new TextEncoder(), dec = new TextDecoder();
+function varint(n) { const out = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; out.push(b); } while (n > 0); return out; }
+function str(s) { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; }
+function packet(type, body) { return new Uint8Array([type, ...varint(body.length), ...body]); }
+
+class Mqtt {
+  constructor(url, clientId) {
+    this.url = url; this.clientId = clientId;
+    this.handlers = {}; this.buf = new Uint8Array(0); this.pid = 1; this.subs = [];
+    this.onStatus = () => {}; this.onMessage = () => {};
+  }
+  connect(timeout) {
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const fail = e => { if (!done) { done = true; try { this.ws && this.ws.close(); } catch (x) {} reject(e); } };
+      const t = setTimeout(() => fail(new Error('timeout')), timeout || 6000);
+      try { this.ws = new WebSocket(this.url, ['mqtt']); } catch (e) { clearTimeout(t); return fail(e); }
+      this.ws.binaryType = 'arraybuffer';
+      this.ws.onopen = () => {
+        const body = [...str('MQTT'), 4, 0x02, 0, 45, ...str(this.clientId)];
+        this.ws.send(packet(0x10, body));
+      };
+      this.ws.onerror = () => fail(new Error('verbinding mislukt'));
+      this.ws.onclose = () => { clearTimeout(this.ping); if (!done) fail(new Error('gesloten')); else this.onStatus('closed'); };
+      this.ws.onmessage = ev => {
+        const d = new Uint8Array(ev.data);
+        const b = new Uint8Array(this.buf.length + d.length); b.set(this.buf); b.set(d, this.buf.length); this.buf = b;
+        this.parse(() => { if (!done) { done = true; clearTimeout(t); this.startPing(); resolve(); } });
+      };
+    });
+  }
+  startPing() { clearInterval(this.ping); this.ping = setInterval(() => { try { this.ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 20000); }
+  parse(onConnack) {
+    for (;;) {
+      if (this.buf.length < 2) return;
+      let mult = 1, len = 0, i = 1, b;
+      do { if (i >= this.buf.length) return; b = this.buf[i++]; len += (b & 127) * mult; mult *= 128; } while (b & 128);
+      if (this.buf.length < i + len) return;
+      const type = this.buf[0] >> 4, body = this.buf.slice(i, i + len);
+      this.buf = this.buf.slice(i + len);
+      if (type === 2) { if (body[1] === 0) onConnack(); else this.ws.close(); }
+      else if (type === 3) {
+        const tl = (body[0] << 8) | body[1];
+        const topic = dec.decode(body.slice(2, 2 + tl));
+        const payload = dec.decode(body.slice(2 + tl));
+        try { this.onMessage(topic, JSON.parse(payload)); } catch (e) { console.warn('bericht', e); }
+      }
+    }
+  }
+  subscribe(topic) {
+    const id = this.pid++;
+    this.ws.send(packet(0x82, [id >> 8, id & 255, ...str(topic), 0]));
+  }
+  publish(topic, obj) {
+    if (!this.ws || this.ws.readyState !== 1) return false;
+    this.ws.send(packet(0x30, [...str(topic), ...enc.encode(JSON.stringify(obj))]));
+    return true;
+  }
+  close() { clearInterval(this.ping); try { this.ws.send(new Uint8Array([0xE0, 0])); this.ws.close(); } catch (e) {} }
+}
+
+async function mqttConnect(clientId, onStatus) {
+  let lastErr;
+  for (const url of BROKERS) {
+    const m = new Mqtt(url, clientId);
+    try { onStatus && onStatus('verbinden met ' + url.split('/')[2].split(':')[0] + '…'); await m.connect(); m.url = url; return m; }
+    catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('geen broker bereikbaar');
+}
+
+// ---------------- host-kant: verzamelt alle verbindingen ----------------
+//  host.onMessage(connId, obj), host.onClose(connId); send(connId, obj)
+class HostNet {
+  constructor(code) {
+    this.code = code; this.onMessage = () => {}; this.onClose = () => {}; this.onStatus = () => {};
+    this.mqtt = null; this.lan = null;
+  }
+  async startInternet() {
+    this.mqtt = await mqttConnect('ps-h-' + this.code + '-' + Math.random().toString(36).slice(2, 7), s => this.onStatus(s));
+    this.mqtt.subscribe(TOPIC + this.code + '/h');
+    this.mqtt.onMessage = (topic, obj) => { if (obj && obj.pid) this.onMessage('m:' + obj.pid, obj); };
+    this.mqtt.onStatus = s => { if (s === 'closed') this.reconnectInternet(); };
+    return this.mqtt.url;
+  }
+  async reconnectInternet() {
+    this.onStatus('internetverbinding verbroken, opnieuw verbinden…');
+    for (let i = 0; i < 100; i++) {
+      await new Promise(r => setTimeout(r, Math.min(15000, 1000 * (i + 1))));
+      try { await this.startInternet(); this.onStatus(''); this.onReconnect && this.onReconnect(); return; } catch (e) {}
+    }
+  }
+  startLan() {
+    // alleen in de Android-app: de app start een kleine webserver + WebSocket
+    if (!root.AndroidHost) return null;
+    root.__lan = {
+      onOpen: id => {},
+      onMessage: (id, text) => { try { this.onMessage('w:' + id, JSON.parse(text)); } catch (e) {} },
+      onClose: id => this.onClose('w:' + id),
+    };
+    const addr = root.AndroidHost.startServer();
+    this.lan = addr || null;
+    return this.lan;
+  }
+  send(connId, obj) {
+    if (!connId) return;
+    if (connId.startsWith('m:') && this.mqtt) this.mqtt.publish(TOPIC + this.code + '/c/' + connId.slice(2), obj);
+    else if (connId.startsWith('w:') && root.AndroidHost) root.AndroidHost.send(connId.slice(2), JSON.stringify(obj));
+  }
+  stop() {
+    if (this.mqtt) this.mqtt.close();
+    if (this.lan && root.AndroidHost) root.AndroidHost.stopServer();
+  }
+}
+
+// ---------------- speler-kant ----------------
+class ClientNet {
+  constructor(pid) { this.pid = pid; this.onMessage = () => {}; this.onStatus = () => {}; this.closed = false; }
+  async connectInternet(code) {
+    this.mode = 'internet'; this.code = code;
+    this.mqtt = await mqttConnect('ps-c-' + this.pid.slice(0, 8) + '-' + Math.random().toString(36).slice(2, 6), s => this.onStatus(s));
+    this.mqtt.subscribe(TOPIC + code + '/c/' + this.pid);
+    this.mqtt.onMessage = (topic, obj) => this.onMessage(obj);
+    this.mqtt.onStatus = s => { if (s === 'closed' && !this.closed) this.retry(); };
+  }
+  connectLan(url) {
+    this.mode = 'lan'; this.url = url;
+    return new Promise((resolve, reject) => {
+      let ok = false;
+      const ws = new WebSocket(url);
+      const t = setTimeout(() => { if (!ok) { try { ws.close(); } catch (e) {} reject(new Error('geen antwoord')); } }, 6000);
+      ws.onopen = () => { ok = true; clearTimeout(t); this.ws = ws; resolve(); };
+      ws.onerror = () => { if (!ok) { clearTimeout(t); reject(new Error('verbinding mislukt')); } };
+      ws.onmessage = ev => { try { this.onMessage(JSON.parse(ev.data)); } catch (e) {} };
+      ws.onclose = () => { if (ok && !this.closed) this.retry(); };
+    });
+  }
+  async retry() {
+    this.onStatus('verbinding verbroken, opnieuw verbinden…');
+    for (let i = 0; i < 200 && !this.closed; i++) {
+      await new Promise(r => setTimeout(r, Math.min(10000, 1000 * (i + 1))));
+      try {
+        if (this.mode === 'internet') await this.connectInternet(this.code); else await this.connectLan(this.url);
+        this.onStatus(''); this.onReconnect && this.onReconnect(); return;
+      } catch (e) {}
+    }
+  }
+  send(obj) {
+    obj.pid = this.pid;
+    if (this.mode === 'internet') return this.mqtt && this.mqtt.publish(TOPIC + this.code + '/h', obj);
+    if (this.ws && this.ws.readyState === 1) { this.ws.send(JSON.stringify(obj)); return true; }
+    return false;
+  }
+  close() { this.closed = true; if (this.mqtt) this.mqtt.close(); if (this.ws) try { this.ws.close(); } catch (e) {} }
+}
+
+const Net = { Mqtt, HostNet, ClientNet, BROKERS, TOPIC };
+if (typeof module !== 'undefined') module.exports = Net; else root.Net = Net;
+})(this);
+
+// =====================================================================
+//  Pesten - de speelruimte (draait bij de host, ook bij solospel)
+//  Houdt het echte spel bij, laat computerspelers spelen en stuurt elke
+//  speler alleen wat die mag zien.
+// =====================================================================
+(function (root) {
+'use strict';
+const E = root.Engine, AI = root.AI;
+const MAX_PLAYERS = 6, MAX_CPU = 3;
+const CPU_NAMES = ['Computer Anna', 'Computer Bram', 'Computer Carla'];
+
+class Host {
+  // opts: { code, localName, onView(view), onLobby(lobby), onError(msg), onStatus(text), net: HostNet|null, settings }
+  constructor(opts) {
+    this.opts = opts;
+    this.code = opts.code || null;
+    this.net = opts.net || null;
+    this.settings = Object.assign({}, E.DEFAULTS, opts.settings || {});
+    this.players = [{ pid: 'local', name: opts.localName || 'Ik', type: 'human', local: true, conn: null }];
+    this.game = null;
+    this.aiTimer = null;
+    if (this.net) {
+      this.net.onMessage = (conn, msg) => this.handle(conn, msg);
+      this.net.onClose = conn => this.connClosed(conn);
+      this.net.onReconnect = () => this.broadcast();
+    }
+  }
+  // ---------------- lobby ----------------
+  addCpu(level) {
+    if (this.game) return 'Het spel is al begonnen.';
+    if (this.players.length >= MAX_PLAYERS) return 'Er kunnen maximaal ' + MAX_PLAYERS + ' spelers meedoen.';
+    const n = this.players.filter(p => p.type === 'cpu').length;
+    if (n >= MAX_CPU) return 'Maximaal ' + MAX_CPU + ' computerspelers.';
+    const used = this.players.map(p => p.name);
+    const name = CPU_NAMES.find(x => !used.includes(x)) || ('Computer ' + (n + 1));
+    this.players.push({ pid: 'cpu' + Math.random().toString(36).slice(2, 7), name, type: 'cpu', level: level || 'normaal' });
+    this.broadcast();
+    return null;
+  }
+  removePlayer(pid) {
+    if (this.game || pid === 'local') return;
+    const p = this.players.find(x => x.pid === pid);
+    if (!p) return;
+    this.players = this.players.filter(x => x !== p);
+    if (p.conn && this.net) this.net.send(p.conn, { t: 'kicked' });
+    this.broadcast();
+  }
+  lobbyInfo(forPid) {
+    return {
+      code: this.code,
+      started: !!this.game,
+      players: this.players.map(p => ({ name: p.name, type: p.type, pid: p.pid === forPid ? p.pid : undefined, online: p.type !== 'human' || p.local || !!p.conn })),
+      settings: this.settings,
+    };
+  }
+  // ---------------- berichten van spelers ----------------
+  handle(conn, msg) {
+    const pid = msg.pid;
+    let p = this.players.find(x => x.pid === pid);
+    if (msg.t === 'hello') {
+      const name = String(msg.name || 'Speler').slice(0, 16);
+      if (!p) {
+        if (this.game) return this.net.send(conn, { t: 'refused', msg: 'Het spel in deze speelruimte is al begonnen.' });
+        if (this.players.length >= MAX_PLAYERS) return this.net.send(conn, { t: 'refused', msg: 'De speelruimte is vol.' });
+        let nm = name, k = 2;
+        while (this.players.some(x => x.name === nm)) nm = name + ' ' + (k++);
+        p = { pid, name: nm, type: 'human', conn };
+        this.players.push(p);
+        this.say(nm + ' doet mee.');
+      } else {
+        p.conn = conn;
+        if (p.takenOver && this.game) {     // speler is terug: zelf weer spelen
+          p.type = 'human'; p.takenOver = false;
+          const gp = this.game.players[this.players.indexOf(p)]; if (gp) gp.type = 'human';
+        }
+        if (this.game) { const gp = this.game.players[this.players.indexOf(p)]; if (gp) gp.connected = true; }
+      }
+      this.net.send(conn, { t: 'welcome', code: this.code, name: p.name });
+      this.broadcast();
+      return;
+    }
+    if (!p) return this.net.send(conn, { t: 'refused', msg: 'Je zit niet in deze speelruimte.' });
+    p.conn = conn;
+    if (msg.t === 'act') {
+      const err = this.apply(this.players.indexOf(p), msg.a);
+      if (err) this.net.send(conn, { t: 'err', msg: err, n: msg.n });
+      else this.net.send(conn, { t: 'ok', n: msg.n });
+    } else if (msg.t === 'getlog') {
+      this.net.send(conn, { t: 'log', log: this.game ? this.game.log : [] });
+    } else if (msg.t === 'sync') {
+      this.sendTo(p);
+    } else if (msg.t === 'bye') {
+      if (!this.game) { this.players = this.players.filter(x => x !== p); this.broadcast(); }
+      else { p.conn = null; this.markOffline(p); }
+    }
+  }
+  connClosed(conn) {
+    const p = this.players.find(x => x.conn === conn);
+    if (p) { p.conn = null; this.markOffline(p); }
+  }
+  markOffline(p) {
+    if (this.game) { const gp = this.game.players[this.players.indexOf(p)]; if (gp) gp.connected = false; }
+    this.broadcast();
+  }
+  // computer laat speler die weg is meespelen (of weer terug)
+  takeOver(seat, on) {
+    const p = this.players[seat]; if (!p || p.local) return;
+    if (on && p.type === 'human') { p.type = 'cpu'; p.level = 'normaal'; p.takenOver = true; }
+    else if (!on && p.takenOver) { p.type = 'human'; p.takenOver = false; }
+    if (this.game) this.game.players[seat].type = p.type;
+    this.broadcast(); this.scheduleAI();
+  }
+  say(msg) { if (this.game) this.game.say(msg); this.opts.onStatus && this.opts.onStatus(msg); }
+
+  // ---------------- spelverloop ----------------
+  start(settings) {
+    if (this.players.length < 2) return 'Er zijn minstens 2 spelers nodig.';
+    Object.assign(this.settings, settings || {});
+    this.game = new E.Game(this.players.map(p => ({ name: p.name, type: p.type, pid: p.pid, level: p.level })), this.settings);
+    this.game.newRound();
+    this.broadcast();
+    this.scheduleAI();
+    return null;
+  }
+  nextRound() {
+    if (!this.game || !this.game.roundResult || this.game.gameOver) return;
+    this.game.newRound();
+    this.broadcast();
+    this.scheduleAI();
+  }
+  newGame() {
+    if (!this.game) return;
+    this.game = null;
+    this.start();
+  }
+  localSeat() { return this.players.findIndex(p => p.local); }
+  actLocal(a) { return this.apply(this.localSeat(), a); }
+  apply(seat, a) {
+    if (!this.game) return 'Het spel is nog niet begonnen.';
+    if (!a || typeof a !== 'object') return 'Onbekende actie.';
+    if (this.players[seat] && this.players[seat].type === 'cpu') return 'De computer speelt nu voor jou.';
+    const err = this.game.act(seat, a);
+    if (!err) { this.broadcast(); this.scheduleAI(); }
+    return err;
+  }
+  scheduleAI() {
+    clearTimeout(this.aiTimer);
+    const g = this.game;
+    if (!g || g.roundResult || g.gameOver) return;
+    const p = this.players[g.turn];
+    if (!p || p.type !== 'cpu') return;
+    const delay = 1000;
+    this.aiTimer = setTimeout(() => this.stepAI(), this.opts.fast ? 5 : delay);
+  }
+  stepAI() {
+    const g = this.game; if (!g || g.roundResult) return;
+    const seat = g.turn;
+    if (this.players[seat].type !== 'cpu') return;
+    let a = AI.next(g, seat);
+    let err = g.act(seat, a);
+    if (err) {       // mag niet gebeuren; veilige uitweg
+      console.warn('computer:', err, a);
+      err = g.act(seat, { type: g.phase === 'drawn' ? 'pass' : 'draw' });
+    }
+    this.broadcast();
+    this.scheduleAI();
+  }
+  // ---------------- versturen ----------------
+  sendTo(p) {
+    const seat = this.players.indexOf(p);
+    if (p.local) {
+      if (this.game) this.opts.onView(this.game.viewFor(seat)); else this.opts.onLobby(this.lobbyInfo('local'));
+      return;
+    }
+    if (!p.conn || !this.net) return;
+    if (this.game) this.net.send(p.conn, { t: 'view', v: this.game.viewFor(seat), lobby: this.lobbyInfo(p.pid) });
+    else this.net.send(p.conn, { t: 'lobby', lobby: this.lobbyInfo(p.pid) });
+  }
+  broadcast() {
+    for (const p of this.players) if (p.local || (p.type === 'human' || p.takenOver)) this.sendTo(p);
+    this.save();
+  }
+  // ---------------- bewaren (app kan herstarten) ----------------
+  save() {
+    if (this.opts.noSave) return;
+    try {
+      const data = { code: this.code, settings: this.settings, solo: !this.net,
+        players: this.players.map(p => ({ pid: p.pid, name: p.name, type: p.type, level: p.level, local: p.local, takenOver: p.takenOver })),
+        game: this.game ? gameToJSON(this.game) : null, at: Date.now() };
+      localStorage.setItem(this.net ? 'ps-host' : 'ps-solo', JSON.stringify(data));
+    } catch (e) {}
+  }
+  static restore(data, opts) {
+    const h = new Host(Object.assign({}, opts, { code: data.code, settings: data.settings }));
+    h.players = data.players.map(p => Object.assign({ conn: null }, p));
+    if (data.game) h.game = gameFromJSON(data.game);
+    if (h.game) h.game.players.forEach((gp, i) => { if (h.players[i] && !h.players[i].local && h.players[i].type === 'human') gp.connected = false; });
+    return h;
+  }
+  stop() { clearTimeout(this.aiTimer); if (this.net) this.net.stop(); }
+}
+
+function gameToJSON(g) {
+  const o = {};
+  for (const k of Object.keys(g)) if (k !== 'rnd') o[k] = g[k];
+  return JSON.parse(JSON.stringify(o));
+}
+function gameFromJSON(o) {
+  const g = new E.Game([], o.settings);
+  Object.assign(g, o);
+  return g;
+}
+
+root.Host = Host;
+root.HostUtil = { gameToJSON, gameFromJSON, MAX_PLAYERS, MAX_CPU };
+})(this);
+
+// =====================================================================
+//  Pesten - schermen en bediening
+// =====================================================================
+(function () {
+'use strict';
+const E = window.Engine, Net = window.Net, Host = window.Host;
+const app = document.getElementById('app');
+const isApp = !!window.AndroidHost;
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const DEFAULT_BASE = 'https://rarevogel.github.io/pesten/';
+
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rid = n => { let s = ''; for (let i = 0; i < n; i++) s += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return s; };
+
+const S = {
+  screen: 'home', name: LS.get('ps-name', ''), session: null, view: null, lobby: null,
+  sort: LS.get('ps-sort', 'suit'), overlay: null, toast: null, status: '',
+  solo: Object.assign({ cpus: 2, level: 'normaal', handSize: 7, stack: 1, finishOnPest: 0, targetWins: 5 }, LS.get('ps-solo-set', {})),
+  hostSet: Object.assign({ level: 'normaal', handSize: 7, stack: 1, finishOnPest: 0, targetWins: 5 }, LS.get('ps-host-set', {})), joinCode: '', lanAddr: LS.get('ps-lan', ''),
+  dismissedRound: 0, lastTurnSeq: -1, base: LS.get('ps-base', DEFAULT_BASE), busy: false,
+};
+
+// =====================================================================
+//  Sessies: solo / host (speelruimte) / speler die meedoet
+// =====================================================================
+function localSession(host, role) {
+  return {
+    role, host,
+    act(a) { return Promise.resolve(host.actLocal(a)); },
+    nextRound() { host.nextRound(); },
+    newGame() { host.newGame(); },
+    leave(forget) { host.stop(); if (forget) LS.del(role === 'solo' ? 'ps-solo' : 'ps-host'); },
+  };
+}
+function hostCallbacks() {
+  return {
+    onView: v => { S.view = v; S.lobby = null; if (S.screen !== 'game') S.screen = 'game'; onNewView(); render(); },
+    onLobby: l => { S.lobby = l; render(); },
+    onStatus: t => {},
+  };
+}
+function startSolo() {
+  saveName();
+  const host = new Host(Object.assign(hostCallbacks(), { localName: S.name || 'Ik', settings: gameSettings(S.solo) }));
+  for (let i = 0; i < S.solo.cpus; i++) host.addCpu(S.solo.level);
+  LS.set('ps-solo-set', S.solo);
+  S.session = localSession(host, 'solo');
+  resetPlay();
+  host.start();
+}
+function resumeSaved(key) {
+  const data = LS.get(key);
+  if (!data) return;
+  if (key === 'ps-solo') {
+    const host = Host.restore(data, hostCallbacks());
+    S.session = localSession(host, 'solo');
+    resetPlay();
+    if (host.game) { host.broadcast(); host.scheduleAI(); } else { S.screen = 'home'; }
+  } else {
+    openRoom(data);
+  }
+  render();
+}
+async function openRoom(saved) {
+  saveName();
+  const code = saved ? saved.code : rid(6);
+  const net = new Net.HostNet(code);
+  const cb = hostCallbacks();
+  const host = saved ? Host.restore(saved, Object.assign(cb, { net })) : new Host(Object.assign(cb, { code, net, localName: S.name || 'Host' }));
+  S.session = localSession(host, 'host');
+  S.room = { code, internet: 'verbinden…', lan: null };
+  net.onStatus = t => { if (t) S.status = t; else S.status = ''; render(); };
+  S.room.lan = net.startLan();
+  resetPlay();
+  if (host.game) { S.screen = 'game'; host.broadcast(); host.scheduleAI(); }
+  else { S.screen = 'lobby'; host.broadcast(); }
+  keepAwake(true);
+  render();
+  try {
+    const url = await net.startInternet();
+    S.room.internet = 'verbonden (' + url.split('/')[2].split(':')[0] + ')';
+  } catch (e) {
+    S.room.internet = 'niet beschikbaar';
+  }
+  S.status = '';
+  render();
+}
+async function joinRoom(mode, target) {
+  saveName();
+  const saved = LS.get('ps-client');
+  const code = mode === 'internet' ? target.toUpperCase() : 'WIFI';
+  const pid = (saved && saved.code === code && saved.target === target) ? saved.pid : rid(12).toLowerCase();
+  const net = new Net.ClientNet(pid);
+  const sess = {
+    role: 'client', net, n: 0, pending: {},
+    act(a) {
+      return new Promise(resolve => {
+        const n = ++sess.n;
+        sess.pending[n] = resolve;
+        if (!net.send({ t: 'act', a, n })) { delete sess.pending[n]; resolve('Geen verbinding met de speelruimte.'); }
+        setTimeout(() => { if (sess.pending[n]) { delete sess.pending[n]; resolve('Geen antwoord van de speelruimte.'); } }, 10000);
+      });
+    },
+    nextRound() {}, newGame() {},
+    getLog() { net.send({ t: 'getlog' }); },
+    leave(forget) { try { net.send({ t: 'bye' }); } catch (e) {} net.close(); if (forget) LS.del('ps-client'); },
+  };
+  let answered = false;
+  net.onMessage = msg => {
+    if (msg.t === 'welcome') { answered = true; LS.set('ps-client', { code, pid, mode, target }); if (msg.name) S.myName = msg.name; }
+    else if (msg.t === 'lobby') { answered = true; S.lobby = msg.lobby; if (S.screen !== 'lobby') S.screen = 'lobby'; render(); }
+    else if (msg.t === 'view') { answered = true; S.view = msg.v; S.lobby = msg.lobby; if (S.screen !== 'game') S.screen = 'game'; onNewView(); render(); }
+    else if (msg.t === 'log') { S.fullLog = msg.log || []; render(); scrollLogEnd(); }
+    else if (msg.t === 'err' || msg.t === 'ok') { const r = sess.pending[msg.n]; if (r) { delete sess.pending[msg.n]; r(msg.t === 'err' ? msg.msg : null); } else if (msg.t === 'err') toast(msg.msg); }
+    else if (msg.t === 'refused') { answered = true; toast(msg.msg); sess.leave(true); S.session = null; S.screen = 'home'; render(); }
+    else if (msg.t === 'kicked') { toast('De host heeft je uit de speelruimte gehaald.'); sess.leave(true); S.session = null; S.screen = 'home'; render(); }
+  };
+  net.onStatus = t => { S.status = t; render(); };
+  net.onReconnect = () => net.send({ t: 'hello', name: S.name || 'Speler' });
+  S.session = sess;
+  S.status = 'verbinden…'; render();
+  try {
+    if (mode === 'internet') await net.connectInternet(code);
+    else await net.connectLan(target);
+  } catch (e) {
+    S.status = ''; S.session = null;
+    toast(mode === 'internet' ? 'Geen verbinding met internet-dienst: ' + e.message : 'Kan de speelruimte op ' + esc(target) + ' niet bereiken.');
+    render(); return;
+  }
+  S.status = '';
+  resetPlay();
+  net.send({ t: 'hello', name: S.name || 'Speler' });
+  setTimeout(() => {
+    if (!answered && S.session === sess) {
+      toast(mode === 'internet' ? 'Geen speelruimte gevonden met code ' + code + '. Klopt de code, en staat de app van de host open?' : 'De speelruimte antwoordt niet.');
+      sess.leave(false); S.session = null; S.screen = 'join'; render();
+    }
+  }, 9000);
+  S.screen = 'lobby';
+  keepAwake(true);
+  render();
+}
+function leaveSession(forget) {
+  if (S.session) S.session.leave(forget);
+  S.session = null; S.view = null; S.lobby = null; S.overlay = null; S.status = '';
+  keepAwake(false);
+  S.screen = 'home';
+  render();
+}
+function resetPlay() { S.dismissedRound = 0; S.view = null; }
+function saveName() { S.name = (S.name || '').trim().slice(0, 16); LS.set('ps-name', S.name); }
+function keepAwake(on) { try { if (window.AndroidHost && window.AndroidHost.keepScreenOn) window.AndroidHost.keepScreenOn(!!on); } catch (e) {} }
+
+// nieuw beeld van het spel binnen
+function onNewView() {
+  const v = S.view;
+  const mine = v.turn === v.you && !v.roundResult;
+  const key = v.dealNo * 1000 + v.seq;
+  if (mine && !S.wasMine) { try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
+  S.wasMine = mine;
+  if (S.lastDealSeen !== v.dealNo) { S.lastDealSeen = v.dealNo; S.dismissedRound = 0; }
+}
+
+// =====================================================================
+//  Kaarten tekenen
+// =====================================================================
+const SYM = E.SUIT_SYM, RN = E.RANK_NAME;
+function cardHTML(id, extra) {
+  if (E.isJoker(id)) return `<div class="card joker ${extra || ''}" data-id="${id}"><span class="star">★</span><span class="jk">JOKER</span></div>`;
+  const k = E.card(id);
+  const red = k.s === 1 || k.s === 2 ? ' red' : '';
+  const pest = E.isPest(id) ? ' pest' : '';
+  return `<div class="card ${extra || ''}${red}${pest}" data-id="${id}"><span class="rk">${RN[k.r]}</span><span class="st">${SYM[k.s]}</span><span class="big">${SYM[k.s]}</span></div>`;
+}
+const SUIT_ORDER = [0, 1, 3, 2];    // ♠ ♥ ♣ ♦ (zwart/rood om en om)
+function sortHand(ids) {
+  const key = id => E.isJoker(id) ? 9000 + id : (S.sort === 'rank' ? E.card(id).r * 10 + SUIT_ORDER.indexOf(E.card(id).s) : SUIT_ORDER.indexOf(E.card(id).s) * 100 + E.card(id).r);
+  return ids.slice().sort((a, b) => key(a) - key(b));
+}
+
+// =====================================================================
+//  Schermen
+// =====================================================================
+function render() {
+  const ae = document.activeElement;
+  const focus = ae && ae.tagName === 'INPUT' && ae.id ? { id: ae.id, a: ae.selectionStart, b: ae.selectionEnd } : null;
+  const keepScroll = app.querySelector('.table');
+  const ll = document.getElementById('loglist'); const llTop = ll ? ll.scrollTop : null, llEnd = ll ? ll.scrollTop + ll.clientHeight >= ll.scrollHeight - 4 : false;
+  const st = keepScroll ? keepScroll.scrollTop : 0;
+  let html = '';
+  switch (S.screen) {
+    case 'home': html = homeHTML(); break;
+    case 'solo': html = soloHTML(); break;
+    case 'join': html = joinHTML(); break;
+    case 'lobby': html = lobbyHTML(); break;
+    case 'game': html = S.view ? gameHTML() : waitingHTML(); break;
+    case 'rules': html = rulesHTML(); break;
+  }
+  if (S.overlay) html += overlayHTML();
+  else if (S.screen === 'game' && S.view && S.view.roundResult && S.dismissedRound !== S.view.round) html += roundHTML();
+  if (S.status) html += `<div class="status">${esc(S.status)}</div>`;
+  if (S.toast) html += `<div class="toast">${esc(S.toast)}</div>`;
+  app.innerHTML = html;
+  const t = app.querySelector('.table'); if (t) t.scrollTop = st;
+  const ll2 = document.getElementById('loglist'); if (ll2 && llTop != null) ll2.scrollTop = llEnd ? ll2.scrollHeight : llTop;
+  if (focus) {
+    const el = document.getElementById(focus.id);
+    if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(focus.a, focus.b); } catch (e) {} }
+  }
+  const qrs = app.querySelectorAll('[data-qr]');
+  qrs.forEach(el => drawQR(el, el.getAttribute('data-qr')));
+}
+let toastTimer;
+function toast(msg) { S.toast = msg; render(); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; render(); }, 3200); }
+
+function homeHTML() {
+  const solo = LS.get('ps-solo'), hostSaved = LS.get('ps-host'), client = LS.get('ps-client');
+  let resume = '';
+  if (solo && solo.game && !solo.game.gameOver) resume += `<button class="ghost" data-a="resume-solo">Doorgaan met spel tegen de computer</button>`;
+  if (hostSaved && isApp) resume += `<button class="ghost" data-a="resume-host">Speelruimte ${esc(hostSaved.code)} weer openen</button>`;
+  if (client) resume += `<button class="ghost" data-a="rejoin">Opnieuw meedoen (${client.mode === 'internet' ? 'code ' + esc(client.code) : 'thuisnetwerk'})</button>`;
+  return `<div class="screen center">
+    <div class="title"><h1>Pesten</h1><div class="suits">♠<span class="r">♥</span>♣<span class="r">♦</span></div></div>
+    <div class="field"><label>Je naam</label><input id="name" maxlength="16" value="${esc(S.name)}" placeholder="Naam"></div>
+    <div class="menu">
+      <button class="gold" data-a="go-solo">Tegen de computer</button>
+      <button data-a="host">Speelruimte starten</button>
+      <button data-a="go-join">Meedoen</button>
+      ${resume}
+      <button class="ghost" data-a="go-rules">Spelregels</button>
+    </div>
+    ${isApp ? '' : `<p class="hint" style="text-align:center">Een speelruimte starten kan ook hier in de browser (alleen via internet).</p>`}
+  </div>`;
+}
+function segHTML(name, options, value) {
+  return `<div class="seg">${options.map(([v, l]) => `<button class="${v == value ? 'on' : ''}" data-a="seg" data-k="${name}" data-v="${v}">${l}</button>`).join('')}</div>`;
+}
+function gameSettings(o) { return { handSize: +o.handSize, stack: !!+o.stack, finishOnPest: !!+o.finishOnPest, targetWins: +o.targetWins }; }
+function settingsHTML(obj) {
+  const o = S[obj];
+  return `<div class="field"><label>Kaarten per speler</label>${segHTML(obj + '.handSize', [[5, '5'], [7, '7']], o.handSize)}</div>
+    <div class="field"><label>2 en joker op elkaar stapelen</label>${segHTML(obj + '.stack', [[1, 'Ja'], [0, 'Nee']], o.stack)}</div>
+    <div class="field"><label>Uitgaan op een pestkaart</label>${segHTML(obj + '.finishOnPest', [[0, 'Mag niet'], [1, 'Mag wel']], o.finishOnPest)}</div>
+    <div class="field"><label>Het spel eindigt bij</label>${segHTML(obj + '.targetWins', [[3, '3'], [5, '5'], [10, '10']], o.targetWins)}<div class="hint" style="margin-top:4px">gewonnen rondes.</div></div>`;
+}
+function soloHTML() {
+  return `<div class="screen">
+    <h1 style="color:var(--gold)">Tegen de computer</h1>
+    <div class="field"><label>Aantal computerspelers</label>${segHTML('solo.cpus', [[1, '1'], [2, '2'], [3, '3']], S.solo.cpus)}</div>
+    <div class="field"><label>Niveau</label>${segHTML('solo.level', [['makkelijk', 'Makkelijk'], ['normaal', 'Normaal']], S.solo.level)}</div>
+    ${settingsHTML('solo')}
+    <button class="gold" data-a="start-solo">Start</button>
+    <button class="ghost" data-a="home">Terug</button>
+  </div>`;
+}
+function joinHTML() {
+  return `<div class="screen">
+    <h1 style="color:var(--gold)">Meedoen</h1>
+    <div class="field"><label>Je naam</label><input id="name" maxlength="16" value="${esc(S.name)}" placeholder="Naam"></div>
+    <div class="box">
+      <div class="field"><label>Code van de speelruimte (via internet)</label><input id="code" maxlength="6" value="${esc(S.joinCode)}" placeholder="bijv. K7QX2M" style="text-transform:uppercase;letter-spacing:4px;font-size:22px;text-align:center" autocapitalize="characters"></div>
+      <div style="height:10px"></div>
+      <button class="gold" data-a="join-net" style="width:100%">Meedoen via internet</button>
+    </div>
+    <div class="box">
+      <div class="field"><label>Of: thuisnetwerk (zelfde wifi als de host)</label><input id="lan" value="${esc(S.lanAddr)}" placeholder="bijv. 192.168.1.20:8765" inputmode="url"></div>
+      <div style="height:10px"></div>
+      <button data-a="join-lan" style="width:100%">Verbinden via wifi</button>
+      <p class="hint">Het adres staat in het scherm van de host. Zonder app kun je ook de wifi-QR-code van de host scannen.</p>
+    </div>
+    <button class="ghost" data-a="home">Terug</button>
+  </div>`;
+}
+function lobbyHTML() {
+  const L = S.lobby;
+  const isHost = S.session && S.session.role === 'host';
+  if (!L) return `<div class="screen center"><p class="hint" style="text-align:center">Verbinden met de speelruimte…</p><button class="ghost" data-a="leave">Annuleren</button></div>`;
+  const plist = `<div class="plist">${L.players.map((p, i) => `<div class="p"><span class="n">${esc(p.name)}</span>
+      ${p.type === 'cpu' ? '<span class="tag">computer</span>' : (i === 0 ? '<span class="tag">host</span>' : `<span class="tag ${p.online ? 'on' : 'off'}">${p.online ? 'verbonden' : 'weg'}</span>`)}
+      ${isHost && i > 0 ? `<button class="small ghost" data-a="kick" data-pid="${esc(S.session.host.players[i].pid)}">✕</button>` : ''}</div>`).join('')}</div>`;
+  if (!isHost) {
+    return `<div class="screen">
+      <h1 style="color:var(--gold)">Speelruimte</h1>
+      <div class="code">${esc(L.code || '')}</div>
+      <div class="box">${plist}</div>
+      <p class="hint" style="text-align:center">Wachten tot ${esc(L.players[0] ? L.players[0].name : 'de host')} het spel start…</p>
+      <button class="ghost" data-a="leave">Verlaten</button></div>`;
+  }
+  const R = S.room || {};
+  const netLink = S.base.replace(/\/?$/, '/') + '#join=' + L.code;
+  const lanLink = R.lan ? 'http://' + R.lan + '/#lan' : null;
+  return `<div class="screen">
+    <h1 style="color:var(--gold)">Speelruimte</h1>
+    <div class="code">${esc(L.code)}</div>
+    <div class="box">
+      <div class="row"><b style="flex:0 0 auto">Via internet</b><span class="tag ${R.internet && R.internet.startsWith('verbonden') ? 'on' : 'off'}" style="flex:0 0 auto">${esc(R.internet || '')}</span></div>
+      <p class="hint">Met de app: <b>Meedoen</b> en deze code intypen. Zonder app: scan de code en open de link in de browser.</p>
+      <div class="qr" data-qr="${esc(netLink)}"></div>
+      <p class="hint" style="word-break:break-all;text-align:center">${esc(netLink)}</p>
+    </div>
+    ${lanLink ? `<div class="box">
+      <b>Thuisnetwerk (zelfde wifi)</b>
+      <p class="hint">Scan met de camera, of typ in de app bij <b>Meedoen</b>: <b>${esc(R.lan)}</b></p>
+      <div class="qr" data-qr="${esc(lanLink)}"></div>
+    </div>` : (isApp ? `<div class="box hint">Thuisnetwerk niet beschikbaar (geen wifi?).</div>` : '')}
+    <div class="box"><b>Spelers</b><div style="height:8px"></div>${plist}
+      <div style="height:10px"></div>
+      <div class="row"><button class="small" data-a="add-cpu">+ Computerspeler</button>${segHTML('hostSet.level', [['makkelijk', 'Makkelijk'], ['normaal', 'Normaal']], S.hostSet.level)}</div>
+    </div>
+    ${settingsHTML('hostSet')}
+    <button class="gold" data-a="start-host" ${L.players.length < 2 ? 'disabled' : ''}>Start spel (${L.players.length} spelers)</button>
+    <details class="hint"><summary>Link voor browserspelers aanpassen</summary>
+      <p>De pagina voor spelers zonder app staat op: <input id="base" value="${esc(S.base)}"></p>
+      <button class="small" data-a="save-base">Bewaren</button></details>
+    <button class="ghost" data-a="leave-host">Speelruimte sluiten</button>
+  </div>`;
+}
+function waitingHTML() { return `<div class="screen center"><p class="hint" style="text-align:center">Even geduld…</p></div>`; }
+
+function gameHTML() {
+  const v = S.view;
+  const me = v.players[v.you];
+  const myTurn = v.turn === v.you && !v.roundResult;
+  const n = v.players.length;
+  let opps = '';
+  for (let k = 1; k < n; k++) {
+    const i = (v.you + k) % n; const p = v.players[i];
+    opps += `<div class="opp ${v.turn === i && !v.roundResult ? 'turn' : ''}">
+      ${p.called && p.count === 1 ? '<span class="badge last">laatste!</span>' : ''}${!p.connected && p.type === 'human' ? '<span class="badge off">weg</span>' : ''}
+      <div class="nm">${esc(p.name)}</div>
+      <div class="st"><span>🂠 ${p.count}</span><span>🏆 ${p.wins}</span></div></div>`;
+  }
+  const canDraw = myTurn && v.phase !== 'drawn';
+  const deck = `<div class="pile ${canDraw ? 'can' : ''}" data-a="deck">${v.deckCount ? '<div class="back"></div>' : '<div class="empty-pile"></div>'}<div class="cnt">${v.pending ? 'pak ' + v.pending : v.deckCount}</div></div>`;
+  const suitBadge = !E.isJoker(v.top) && E.card(v.top).r === 11 || v.wild
+    ? `<div class="askSuit ${v.suit === 1 || v.suit === 2 ? 'red' : ''}">${v.wild ? 'alles' : E.SUIT_SYM[v.suit]}</div>` : '';
+  const disc = `<div class="pile discard">${cardHTML(v.top)}${suitBadge}<div class="cnt">${v.wild ? 'alles mag' : 'gevraagd: ' + E.SUIT_NAME[v.suit]}</div></div>`;
+  const dirTxt = v.dir === 1 ? '↻' : '↺';
+  let msg = '', btns = '';
+  const tp = v.players[v.turn];
+  if (v.roundResult) msg = 'De ronde is afgelopen.';
+  else if (!myTurn) msg = `<span class="wait">${tp.type === 'cpu' ? esc(tp.name) + ' is aan de beurt…' : 'Wachten op ' + esc(tp.name) + '…'}</span>`;
+  else if (v.pending) msg = v.legal.length ? `Je moet ${v.pending} kaarten pakken, of leg er een 2 of joker op.` : `Je moet ${v.pending} kaarten pakken: tik op de stapel.`;
+  else if (v.phase === 'again') msg = 'Zeven: je mag nog een keer. Speel een kaart of pak er een.';
+  else if (v.phase === 'drawn') msg = 'Je mag de gepakte kaart spelen, of passen.';
+  else msg = v.legal.length ? 'Speel een kaart, of pak er een van de stapel.' : 'Je kunt niets spelen: pak een kaart van de stapel.';
+  if (myTurn) {
+    if (v.hand.length === 2 && v.legal.length) btns += `<button class="${S.lastCall ? 'gold' : ''}" data-a="lastcall">${S.lastCall ? '✓ Laatste kaart!' : 'Laatste kaart!'}</button>`;
+    if (v.phase === 'drawn') btns += `<button data-a="pass">Passen</button>`;
+  }
+  if (v.roundResult) btns += `<button class="gold" data-a="show-result">Uitslag</button>`;
+  const legal = new Set(v.legal || []);
+  const hand = sortHand(v.hand);
+  const W = Math.min(560, window.innerWidth) - 16, cw = 64;
+  const step = hand.length > 1 ? Math.min(cw + 6, (W - cw) / (hand.length - 1)) : cw;
+  const handHTML = hand.map(id => cardHTML(id, (myTurn ? (legal.has(id) ? 'can ' : 'dim ') : '') + (id === v.drawn ? 'new' : ''))).join('');
+  const lastLog = v.log.length ? v.log[v.log.length - 1] : '';
+  return `<div class="game">
+    <div class="top"><button class="ghost" data-a="menu">☰</button><div class="log" data-a="log">${esc(lastLog)}</div><span class="tag">ronde ${v.round}</span></div>
+    <div class="opps">${opps}</div>
+    <div class="felt"><div class="dir" title="richting">${dirTxt}</div>${deck}${disc}</div>
+    ${v.pending ? `<div class="pendbar">+${v.pending} pakken</div>` : ''}
+    <div class="turnmsg">${msg}</div>
+    <div class="actions">${btns}</div>
+    <div class="handbar"><span>${esc(me.name)} · 🏆 ${me.wins}${me.called && me.count === 1 ? ' · laatste kaart' : ''}</span><span><button class="small ghost" data-a="sort">${S.sort === 'suit' ? 'op kleur' : 'op waarde'}</button> ${v.hand.length} kaarten</span></div>
+    <div class="hand" style="--ov:${(step - cw).toFixed(1)}px">${handHTML || '<div class="hint">Geen kaarten meer</div>'}</div>
+  </div>`;
+}
+function roundHTML() {
+  const v = S.view, r = v.roundResult;
+  const isHost = S.session && S.session.role !== 'client';
+  const rows = v.players.map((p, i) => `<tr class="${(v.gameOver ? (v.winners || []).includes(i) : r.winner === i) ? 'win' : ''}"><td>${esc(p.name)}</td><td>${r.left[i]}</td><td>${p.wins}</td></tr>`).join('');
+  const title = v.players[r.winner].name + ' is als eerste alle kaarten kwijt!';
+  let foot;
+  if (v.gameOver) {
+    const w = (v.winners || []).map(i => v.players[i].name).join(' en ');
+    foot = `<p style="font-size:18px">🏆 <b>${esc(w)}</b> wint het spel!</p>` +
+      (isHost ? `<button class="gold" data-a="new-game">Nieuw spel</button>` : '') + `<button class="ghost" data-a="dismiss-round">Tafel bekijken</button><button class="ghost" data-a="to-menu">Naar het menu</button>`;
+  } else {
+    foot = isHost ? `<button class="gold" data-a="next-round">Volgende ronde</button><button class="ghost" data-a="dismiss-round">Tafel bekijken</button>` : `<p class="hint">Wachten tot de host de volgende ronde start…</p><button class="ghost" data-a="dismiss-round">Tafel bekijken</button>`;
+  }
+  return `<div class="overlay"><div class="dialog"><h2>${esc(title)}</h2>
+    <table class="score"><tr><th>Speler</th><th>Kaarten over</th><th>Gewonnen</th></tr>${rows}</table>
+    ${foot}</div></div>`;
+}
+function suitHTML() {
+  return `<div class="overlay"><div class="dialog" data-stop="1"><h2>Welke kleur vraag je?</h2>
+    <div class="suitpick">${[0, 1, 2, 3].map(s => `<button data-a="suit" data-s="${s}" class="${s === 1 || s === 2 ? 'red' : ''}">${E.SUIT_SYM[s]}<span>${E.SUIT_NAME[s]}</span></button>`).join('')}</div>
+    <button class="ghost" data-a="close-ov">Annuleren</button></div></div>`;
+}
+function scrollLogEnd() { setTimeout(() => { const l = document.getElementById('loglist'); if (l) l.scrollTop = l.scrollHeight; }, 0); }
+function overlayHTML() {
+  const o = S.overlay;
+  if (o === 'suit') return suitHTML();
+  if (o === 'menu') {
+    const isHost = S.session && S.session.role === 'host';
+    let players = '';
+    if (isHost && S.session.host.game) {
+      const h = S.session.host;
+      players = `<div class="box"><b>Spelers</b><div class="plist" style="margin-top:8px">${h.players.map((p, i) => i === 0 ? '' : `<div class="p"><span class="n">${esc(p.name)}</span>
+        ${p.type === 'cpu' && !p.takenOver ? '<span class="tag">computer</span>' : `<span class="tag ${p.conn ? 'on' : 'off'}">${p.conn ? 'verbonden' : 'weg'}</span>
+        <button class="small ${p.takenOver ? 'gold' : 'ghost'}" data-a="takeover" data-i="${i}">${p.takenOver ? 'Computer speelt' : 'Laat computer spelen'}</button>`}</div>`).join('')}</div></div>`;
+    }
+    const rc = (S.room && S.session && S.session.role === 'host') ? S.room.code : (S.lobby && S.lobby.code);
+    const code = rc ? `<p class="hint">Speelruimte: <b>${esc(rc)}</b>${isHost && S.room && S.room.lan ? ' · wifi: <b>' + esc(S.room.lan) + '</b>' : ''}</p>` : '';
+    return `<div class="overlay" data-a="close-ov"><div class="dialog" data-stop="1"><h2>Menu</h2>${code}
+      <button data-a="go-rules-ov">Spelregels</button>
+      <button data-a="log">Logboek</button>
+      ${players}
+      <button class="ghost" data-a="quit">${S.session && S.session.role === 'host' ? 'Speelruimte sluiten' : (S.session && S.session.role === 'client' ? 'Spel verlaten' : 'Stoppen')}</button>
+      <button class="gold" data-a="close-ov">Verder spelen</button></div></div>`;
+  }
+  if (o === 'log') {
+    const host = S.session && S.session.host && S.session.host.game;
+    const log = host ? host.log : (S.fullLog && S.fullLog.length >= (S.view ? S.view.log.length : 0) ? S.fullLog : (S.view ? S.view.log : []));
+    const html = log.map(l => /^Ronde \d/.test(l) ? `<div class="lr">${esc(l)}</div>` : `<div>${esc(l)}</div>`).join('');
+    return `<div class="overlay" data-a="close-ov"><div class="dialog logdlg" data-stop="1"><h2>Logboek</h2><div class="loglist" id="loglist">${html || '<div class="hint">Nog niets gebeurd.</div>'}</div><button class="gold" data-a="close-ov">Sluiten</button></div></div>`;
+  }
+  if (o === 'rules') return `<div class="overlay" data-a="close-ov"><div class="dialog" data-stop="1">${RULES}<button class="gold" data-a="close-ov">Sluiten</button></div></div>`;
+  if (o === 'confirm-quit') {
+    return `<div class="overlay"><div class="dialog"><h2>Zeker weten?</h2><p class="hint">${S.session && S.session.role === 'host' ? 'Als je de speelruimte sluit, stopt het spel voor iedereen.' : 'Je kunt later opnieuw meedoen zolang het spel loopt.'}</p>
+      <button class="gold" data-a="quit-yes">Ja, stoppen</button><button class="ghost" data-a="close-ov">Nee</button></div></div>`;
+  }
+  return '';
+}
+const RULES = `<div class="rules"><h2 style="color:var(--gold);font-family:Georgia,serif;font-weight:normal;margin:0">Spelregels</h2>
+<h3>Doel</h3><p>Wie als eerste al zijn kaarten kwijt is, wint de ronde. Wie als eerste het ingestelde aantal rondes wint (3, 5 of 10), wint het spel.</p>
+<h3>Kaarten</h3><p>Een spel van 52 kaarten met 2 jokers, voor 2 tot 6 spelers. Iedereen krijgt 7 kaarten (of 5, instelbaar). Eén kaart gaat open op de aflegstapel; de rest is de pakstapel.</p>
+<h3>Je beurt</h3><p>Leg een kaart op de aflegstapel van <b>dezelfde kleur of dezelfde waarde</b>. Kun of wil je niet, dan pak je een kaart. Past die, dan mag je hem meteen spelen; anders is je beurt voorbij.</p>
+<h3>Pestkaarten</h3><p><b>2:</b> de volgende speler pakt 2 kaarten.<br><b>Joker:</b> mag op alles; de volgende pakt 5 kaarten. Daarna mag er weer alles.<br><b>7:</b> je mag nog een keer.<br><b>8:</b> de volgende speler slaat een beurt over.<br><b>Boer:</b> mag op alles (behalve bij pakken); je kiest welke kleur er gespeeld moet worden.<br><b>Aas:</b> de speelrichting draait om.<br>Met <b>stapelen</b> aan mag je op een 2 of joker een 2 of joker leggen; de volgende pakt dan alles bij elkaar.</p>
+<h3>Laatste kaart</h3><p>Heb je na je zet nog één kaart, dan moet je <b>"Laatste kaart!"</b> roepen: tik eerst op die knop en speel dan je kaart. Vergeet je het, dan pak je 2 strafkaarten.</p>
+<h3>Uitgaan</h3><p>Standaard mag je niet uitgaan met een pestkaart (2, 7, 8, boer, aas of joker): dan moet je pakken. In de instellingen kun je dit toestaan.</p>
+<h3>Bediening</h3><p>Tik op een kaart om hem te spelen; kaarten die niet passen zijn grijs. Tik op de stapel om te pakken. Pestkaarten hebben een gekleurde rand.</p></div>`;
+function rulesHTML() { return `<div class="screen">${RULES}<button class="gold" data-a="home">Terug</button></div>`; }
+
+// =====================================================================
+//  QR-code
+// =====================================================================
+function drawQR(el, text) {
+  try {
+    const qr = window.qrcode(0, 'M');
+    qr.addData(text); qr.make();
+    el.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  } catch (e) { el.textContent = ''; }
+}
+
+// =====================================================================
+//  Bediening
+// =====================================================================
+async function doAct(a) {
+  if (S.busy) return false;
+  S.busy = true;
+  const err = await S.session.act(a);
+  S.busy = false;
+  if (err) { toast(err); return false; }
+  return true;
+}
+app.addEventListener('input', e => {
+  if (e.target.id === 'name') S.name = e.target.value;
+  if (e.target.id === 'code') S.joinCode = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (e.target.id === 'lan') S.lanAddr = e.target.value.trim();
+});
+app.addEventListener('click', async e => {
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  if (el.dataset.a === 'close-ov' && e.target.closest('[data-stop]') && !e.target.closest('button')) return;
+  const a = el.dataset.a, v = S.view;
+  switch (a) {
+    case 'home': S.screen = 'home'; break;
+    case 'go-solo': saveName(); S.screen = 'solo'; break;
+    case 'go-join': saveName(); S.screen = 'join'; break;
+    case 'go-rules': S.screen = 'rules'; break;
+    case 'go-rules-ov': S.overlay = 'rules'; break;
+    case 'seg': {
+      const [obj, k] = el.dataset.k.split('.');
+      const val = isNaN(+el.dataset.v) ? el.dataset.v : +el.dataset.v;
+      S[obj][k] = val;
+      break;
+    }
+    case 'start-solo': startSolo(); return;
+    case 'resume-solo': resumeSaved('ps-solo'); return;
+    case 'resume-host': resumeSaved('ps-host'); return;
+    case 'rejoin': { const c = LS.get('ps-client'); if (c) joinRoom(c.mode, c.target); return; }
+    case 'host': LS.del('ps-host'); openRoom(null); return;
+    case 'join-net':
+      if (S.joinCode.length !== 6) { toast('Een code heeft 6 tekens.'); return; }
+      joinRoom('internet', S.joinCode); return;
+    case 'join-lan': {
+      let t = S.lanAddr.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      if (!t) { toast('Typ het adres dat de host laat zien.'); return; }
+      if (!/:\d+$/.test(t)) t += ':8765';
+      LS.set('ps-lan', t);
+      joinRoom('lan', 'ws://' + t + '/ws'); return;
+    }
+    case 'add-cpu': { const err = S.session.host.addCpu(S.hostSet.level); if (err) toast(err); return; }
+    case 'kick': S.session.host.removePlayer(el.dataset.pid); return;
+    case 'start-host': { LS.set('ps-host-set', S.hostSet); const err = S.session.host.start(gameSettings(S.hostSet)); if (err) toast(err); return; }
+    case 'save-base': { const b = (document.getElementById('base').value || '').trim(); if (b) { S.base = b; LS.set('ps-base', b); } break; }
+    case 'leave': case 'leave-host': leaveSession(true); return;
+    case 'menu': S.overlay = 'menu'; break;
+    case 'log': S.overlay = 'log'; if (S.session && S.session.getLog) S.session.getLog(); render(); scrollLogEnd(); return;
+    case 'close-ov': S.overlay = null; S.pendingWild = null; break;
+    case 'quit': S.overlay = 'confirm-quit'; break;
+    case 'quit-yes': leaveSession(true); return;
+    case 'takeover': { const i = +el.dataset.i; const p = S.session.host.players[i]; S.session.host.takeOver(i, !p.takenOver); break; }
+    case 'sort': S.sort = S.sort === 'suit' ? 'rank' : 'suit'; LS.set('ps-sort', S.sort); break;
+    case 'deck': if (v && v.turn === v.you && !v.roundResult) { if (v.phase === 'drawn') { toast('Je hebt al gepakt: speel de kaart of pas.'); return; } await doAct({ type: 'draw' }); } return;
+    case 'pass': await doAct({ type: 'pass' }); return;
+    case 'lastcall': S.lastCall = !S.lastCall; break;
+    case 'suit': { const P = S.pendingWild; S.overlay = null; S.pendingWild = null; if (P != null) await playCard(P, +el.dataset.s); render(); return; }
+    case 'next-round': S.session.nextRound(); return;
+    case 'new-game': S.dismissedRound = 0; S.session.newGame(); return;
+    case 'dismiss-round': S.dismissedRound = v.round; break;
+    case 'show-result': S.dismissedRound = 0; break;
+    case 'to-menu': leaveSession(true); return;
+  }
+  render();
+});
+// kaart spelen door erop te tikken
+async function playCard(id, suit) {
+  const v = S.view;
+  const a = { type: 'play', card: id };
+  if (suit != null) a.suit = suit;
+  if (v.hand.length === 2) a.last = !!S.lastCall;
+  const okk = await doAct(a);
+  if (okk) S.lastCall = false;
+  return okk;
+}
+app.addEventListener('click', async e => {
+  const c = e.target.closest('.hand .card');
+  if (!c) return;
+  const v = S.view; if (!v || v.roundResult) return;
+  if (v.turn !== v.you) { toast('Je bent niet aan de beurt.'); return; }
+  const id = +c.dataset.id;
+  if (!(v.legal || []).includes(id)) {
+    if (v.pending) toast(v.settings.stack ? 'Je moet pakken, of er een 2 of joker op leggen.' : 'Je moet ' + v.pending + ' kaarten pakken.');
+    else if (v.phase === 'drawn') toast('Je mag alleen de gepakte kaart spelen, of passen.');
+    else if (!v.settings.finishOnPest && v.hand.length === 1 && E.isPest(id)) toast('Met een pestkaart mag je niet uitgaan. Pak een kaart.');
+    else toast('Die kaart past niet: speel ' + (v.wild ? 'iets anders' : E.SUIT_NAME[v.suit]) + ' of dezelfde waarde.');
+    return;
+  }
+  if (E.effect(id) === 'wild') { S.pendingWild = id; S.overlay = 'suit'; render(); return; }
+  await playCard(id);
+});
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const ae = document.activeElement;
+    if (ae && ae.tagName === 'INPUT') return;      // toetsenbord open: niets doen
+    if (S.screen === 'game') render();
+  }, 150);
+});
+
+// Android terugknop
+window.__terug = function () {
+  if (S.toast) { S.toast = null; render(); return true; }
+  if (S.overlay) { S.overlay = null; render(); return true; }
+  if (S.screen === 'game') { S.overlay = 'menu'; render(); return true; }
+  if (S.screen === 'lobby') { S.overlay = null; leaveSession(true); return true; }
+  if (S.screen !== 'home') { S.screen = 'home'; render(); return true; }
+  return false;
+};
+
+// =====================================================================
+//  Start: link met code? pagina van de host op het thuisnetwerk?
+// =====================================================================
+function boot() {
+  const h = location.hash || '';
+  const m = h.match(/join=([A-Za-z0-9]{6})/);
+  if (location.protocol === 'http:' && /lan/.test(h) && !isApp) {
+    // geopend vanaf de telefoon van de host (thuisnetwerk)
+    S.lanAddr = location.host;
+    if (S.name) { render(); joinRoom('lan', 'ws://' + location.host + '/ws'); return; }
+    S.screen = 'join'; render();
+    return;
+  }
+  if (m) { S.joinCode = m[1].toUpperCase(); S.screen = 'join'; }
+  render();
+}
+window.PS = { S, render, toast };   // voor testen
+boot();
+})();
+</script>
+</body>
+</html>
